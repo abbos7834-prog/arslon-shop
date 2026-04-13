@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arslon Mega Shop | Pro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --main: #7f00ff; --accent: #ff4500; --bg: #f4f4f9; --card: #ffffff; --text: #2d3436; --border: #e2e2e9; }
+        .dark { --bg: #0f0f0f; --card: #1c1c1e; --text: #f5f5f5; --border: #2c2c2e; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: sans-serif; }
+        body { background-color: var(--bg); color: var(--text); padding-bottom: 80px; transition: 0.3s; }
+
+        /* HEADER */
+        header { position: fixed; top: 0; width: 100%; height: 60px; background: var(--main); display: flex; align-items: center; padding: 0 15px; z-index: 2000; }
+        .search-box { flex: 1; margin: 0 10px; position: relative; }
+        .search-box input { width: 100%; padding: 10px 35px; border-radius: 10px; border: none; outline: none; }
+        .search-box i { position: absolute; left: 10px; top: 12px; color: #aaa; }
+        .lang-btn { background: rgba(255,255,255,0.2); color: white; border: none; padding: 5px 10px; border-radius: 8px; cursor: pointer; }
+
+        /* CATEGORIES */
+        .cat-bar { position: fixed; top: 60px; width: 100%; height: 50px; background: var(--card); display: flex; align-items: center; padding: 0 15px; overflow-x: auto; z-index: 1000; border-bottom: 1px solid var(--border); gap: 15px; scrollbar-width: none; }
+        .cat-tab { white-space: nowrap; font-weight: 600; color: #888; cursor: pointer; font-size: 14px; }
+        .cat-tab.active { color: var(--main); border-bottom: 2px solid var(--main); }
+
+        /* PAGES */
+        .page { display: none; padding: 125px 15px 20px; min-height: 100vh; }
+        .active-page { display: block; }
+
+        /* GRID */
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .card { background: var(--card); border-radius: 15px; overflow: hidden; border: 1px solid var(--border); position: relative; }
+        .card img { width: 100%; height: 160px; object-fit: cover; }
+        .card-content { padding: 10px; }
+        .card-price { color: var(--accent); font-weight: bold; }
+        .add-btn { background: var(--main); color: white; border: none; width: 100%; padding: 10px; border-radius: 8px; cursor: pointer; font-weight: bold; margin-top: 5px; }
+
+        /* PROFILE */
+        .p-header { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; }
+        .p-avatar { width: 60px; height: 60px; border-radius: 50%; background: #ddd; display: flex; align-items: center; justify-content: center; font-size: 25px; }
+        .u-card { background: linear-gradient(135deg, #2c3e50, #000); color: white; padding: 20px; border-radius: 15px; margin-bottom: 20px; }
+        .row { display: flex; justify-content: space-between; align-items: center; padding: 15px; background: var(--card); margin-bottom: 5px; border-radius: 10px; cursor: pointer; border: 1px solid var(--border); }
+
+        /* NAV BAR */
+        .nav-bar { position: fixed; bottom: 0; width: 100%; height: 65px; background: var(--card); display: flex; border-top: 1px solid var(--border); z-index: 3000; }
+        .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #888; font-size: 11px; text-decoration: none; }
+        .nav-item.active { color: var(--main); }
+        .nav-item i { font-size: 22px; margin-bottom: 4px; }
+
+        /* MODALS (RO'YXATDAN O'TISH) */
+        .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: none; align-items: center; justify-content: center; z-index: 5000; padding: 20px; }
+        .m-box { background: var(--card); padding: 30px; border-radius: 20px; width: 100%; max-width: 400px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        input, select { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 10px; outline: none; }
+
+        /* ADMIN STYLE */
+        .admin-section { background: #f0f0f0; padding: 15px; border-radius: 12px; margin-bottom: 20px; text-align: left; color: #333; }
+    </style>
+</head>
+<body id="main-body">
+
+    <div id="auth-modal" class="modal">
+        <div class="m-box">
+            <h2 style="margin-bottom: 10px;" data-k="login">Kirish</h2>
+            <p style="font-size: 14px; color: #666; margin-bottom: 20px;">Xarid qilish uchun profilga kiring</p>
+            <div id="s1">
+                <input type="text" id="reg-n" placeholder="Ismingizni kiriting">
+                <input type="text" id="reg-p" placeholder="+998 -- --- -- --">
+                <button class="add-btn" onclick="sendSMS()" data-k="send">SMS yuborish</button>
+            </div>
+            <div id="s2" style="display:none;">
+                <p>Tasdiqlash kodi: <b style="color: var(--main);">2005</b></p>
+                <input type="number" id="reg-c" placeholder="0000" style="text-align:center; font-size: 20px; letter-spacing: 5px;">
+                <button class="add-btn" onclick="verifySMS()" data-k="verify">Tasdiqlash</button>
+            </div>
+        </div>
+    </div>
+
+    <header>
+        <b style="color:white; font-size:18px;">ARSLON</b>
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" id="search-in" placeholder="Qidiruv..." oninput="app.search(this.value)">
+        </div>
+        <button class="lang-btn" onclick="app.toggleLang()" id="l-btn">🇺🇿 UZ</button>
+    </header>
+
+    <div class="cat-bar" id="cat-list"></div>
+
+    <main>
+        <div id="home" class="page active-page"><div class="grid" id="main-grid"></div></div>
+        <div id="favs" class="page"><h2 data-k="fav_title">Sevimlilar</h2><br><div class="grid" id="fav-grid"></div></div>
+        
+        <div id="cart" class="page">
+            <h2 data-k="cart_title">Savatcha</h2><br>
+            <div id="cart-list"></div>
+            <div id="total-box" style="display:none; margin-top:20px; background:var(--card); padding:20px; border-radius:15px; border: 1px solid var(--border);">
+                <b data-k="total">Jami</b>: <span id="total-price">0</span> s.
+                <button class="add-btn" style="background:#27ae60;" onclick="app.buy()" data-k="buy">Sotib olish</button>
+            </div>
+        </div>
+
+        <div id="orders" class="page"><h2 data-k="order_title">Buyurtmalarim</h2><br><div id="order-list"></div></div>
+        
+        <div id="profile" class="page">
+            <div class="p-header">
+                <div class="p-avatar" id="avatar" style="background: var(--main); color: white;">?</div>
+                <div><h2 id="u-name" onclick="app.adminCheck()" data-k="guest">Mehmon</h2><p id="u-phone">Ro'yxatdan o'ting</p></div>
+            </div>
+            <div class="u-card" onclick="navTo('card-link')">
+                <p>Arslon Pay</p>
+                <h3 id="card-n-disp" style="margin-top:25px;">**** **** **** ****</h3>
+                <div style="display:flex; justify-content:space-between; margin-top:15px; font-size:12px;">
+                    <span id="card-h-disp">CARD HOLDER</span>
+                    <i class="fab fa-cc-visa" style="font-size:20px;"></i>
+                </div>
+            </div>
+            <div class="row" onclick="navTo('favs')"><span data-k="fav_title">Sevimlilar</span><i class="fas fa-chevron-right"></i></div>
+            <div class="row" onclick="app.toggleDark()"><span data-k="dark">Tungi rejim</span><i class="fas fa-toggle-off" id="t-icon"></i></div>
+            <div class="row" id="admin-btn" style="display:none; color:var(--main); font-weight:bold;" onclick="navTo('admin')"><span>🛠 Admin Panel</span><i class="fas fa-lock-open"></i></div>
+            <div class="row" style="color:red; margin-top:20px;" onclick="location.reload()"><span data-k="logout">Chiqish</span></div>
+        </div>
+
+        <div id="card-link" class="page">
+            <h3 data-k="card_link">Karta ulash</h3>
+            <input type="number" id="ci-n" placeholder="Karta raqami">
+            <input type="text" id="ci-h" placeholder="Ism Familiya">
+            <button class="add-btn" onclick="app.saveCard()" data-k="save">Saqlash</button>
+        </div>
+
+        <div id="admin" class="page">
+            <h2 style="margin-bottom: 20px;">🛠 Admin Panel</h2>
+            
+            <div class="admin-section">
+                <h4>1. Kategoriya qo'shish</h4>
+                <input type="text" id="new-cat-name" placeholder="Kategoriya nomi (masalan: Parfumeriya)">
+                <button class="add-btn" style="background: #34495e;" onclick="app.addCategory()">Kategoriyani saqlash</button>
+            </div>
+
+            <div class="admin-section">
+                <h4>2. Mahsulot qo'shish</h4>
+                <input type="text" id="ad-n" placeholder="Mahsulot nomi">
+                <input type="number" id="ad-p" placeholder="Narxi">
+                <input type="text" id="ad-i" placeholder="Rasm manzili (URL)">
+                <label>Kategoriyani tanlang:</label>
+                <select id="ad-cat-select"></select>
+                <button class="add-btn" onclick="app.addProd()">Mahsulotni yuklash</button>
+            </div>
+        </div>
+    </main>
+
+    <nav class="nav-bar">
+        <a class="nav-item active" onclick="navTo('home', this)"><i class="fas fa-home"></i><span data-k="nav_h">Asosiy</span></a>
+        <a class="nav-item" onclick="navTo('favs', this)"><i class="fas fa-heart"></i><span data-k="nav_f">Sevimli</span></a>
+        <a class="nav-item" onclick="navTo('cart', this)"><i class="fas fa-shopping-cart"></i><span data-k="nav_c">Savat</span></a>
+        <a class="nav-item" onclick="navTo('orders', this)"><i class="fas fa-box"></i><span data-k="nav_o">Buyurtma</span></a>
+        <a class="nav-item" onclick="navTo('profile', this)"><i class="fas fa-user"></i><span data-k="nav_p">Profil</span></a>
+    </nav>
+
+    <script>
+        const translations = {
+            uz: { nav_h: "Asosiy", nav_f: "Sevimli", nav_c: "Savat", nav_o: "Buyurtma", nav_p: "Profil", login: "Kirish", send: "SMS yuborish", verify: "Tasdiqlash", fav_title: "Sevimlilar", cart_title: "Savatcha", total: "Jami", buy: "Sotib olish", order_title: "Buyurtmalar", guest: "Mehmon", dark: "Tungi rejim", logout: "Chiqish", card_link: "Karta ulash", save: "Saqlash", add: "Savatga" },
+            ru: { nav_h: "Главная", nav_f: "Избранное", nav_c: "Корзина", nav_o: "Заказы", nav_p: "Профиль", login: "Вход", send: "Отправить SMS", verify: "Подтвердить", fav_title: "Избранное", cart_title: "Корзина", total: "Итого", buy: "Купить", order_title: "Мои заказы", guest: "Гость", dark: "Ночной режим", logout: "Выход", card_link: "Карта", save: "Сохранить", add: "В корзину" },
+            en: { nav_h: "Home", nav_f: "Favorite", nav_c: "Cart", nav_o: "Orders", nav_p: "Profile", login: "Login", send: "Send SMS", verify: "Verify", fav_title: "Favorites", cart_title: "Cart", total: "Total", buy: "Checkout", order_title: "Orders", guest: "Guest", dark: "Dark", logout: "Logout", card_link: "Card", save: "Save", add: "Add" }
+        };
+
+        let currentL = 'uz';
+        let state = {
+            cats: ["Hammasi", "Elektronika", "Kiyimlar"],
+            prods: [
+                {id: 1, name: "iPhone 15 Pro", price: 15600000, cat: "Elektronika", img: "https://picsum.photos/400/400?random=1"},
+                {id: 2, name: "Futbolka Oversize", price: 150000, cat: "Kiyimlar", img: "https://picsum.photos/400/400?random=2"}
+            ],
+            cart: [], favs: [], orders: [], clicks: 0, user: null
+        };
+
+        const app = {
+            init() { this.updateL(); this.renderCats(); this.renderProds(state.prods); },
+            updateL() {
+                document.querySelectorAll('[data-k]').forEach(el => el.innerText = translations[currentL][el.getAttribute('data-k')]);
+                document.getElementById('l-btn').innerText = currentL.toUpperCase();
+            },
+            toggleLang() { 
+                const list = ['uz', 'ru', 'en']; 
+                currentL = list[(list.indexOf(currentL) + 1) % 3]; 
+                this.updateL(); this.renderProds(state.prods); 
+            },
+            renderCats() {
+                const bar = document.getElementById('cat-list');
+                const select = document.getElementById('ad-cat-select');
+                bar.innerHTML = state.cats.map(c => `<div class="cat-tab ${c==='Hammasi'?'active':''}" onclick="app.filter('${c}', this)">${c}</div>`).join('');
+                select.innerHTML = state.cats.filter(c => c !== "Hammasi").map(c => `<option value="${c}">${c}</option>`).join('');
+            },
+            renderProds(arr, target="main-grid") {
+                const box = document.getElementById(target);
+                box.innerHTML = arr.map(p => `
+                    <div class="card">
+                        <i class="fas fa-heart fav-icon ${state.favs.includes(p.id)?'active':''}" style="position:absolute; right:10px; top:10px; color:${state.favs.includes(p.id)?'red':'#ccc'}" onclick="app.toggleFav(${p.id})"></i>
+                        <img src="${p.img}">
+                        <div class="card-content">
+                            <div style="font-size:13px; height:34px; overflow:hidden;">${p.name}</div>
+                            <div class="card-price">${p.price.toLocaleString()} s.</div>
+                            <button class="add-btn" onclick="app.addToCart(${p.id})">${translations[currentL].add}</button>
+                        </div>
+                    </div>
+                `).join('');
+            },
+            filter(c, el) {
+                document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
+                el.classList.add('active');
+                this.renderProds(c === "Hammasi" ? state.prods : state.prods.filter(p => p.cat === c));
+            },
+            search(v) { this.renderProds(state.prods.filter(p => p.name.toLowerCase().includes(v.toLowerCase()))); },
+            toggleFav(id) {
+                const idx = state.favs.indexOf(id);
+                if(idx > -1) state.favs.splice(idx, 1); else state.favs.push(id);
+                this.renderProds(state.prods);
+            },
+            addToCart(id) {
+                if(!state.user) { document.getElementById('auth-modal').style.display='flex'; return; }
+                state.cart.push(state.prods.find(p => p.id === id));
+                alert("Savatga qo'shildi!");
+            },
+            renderCart() {
+                const box = document.getElementById('cart-list'), totalBox = document.getElementById('total-box');
+                if(!state.cart.length) { box.innerHTML = "Savat bo'sh"; totalBox.style.display='none'; return; }
+                totalBox.style.display='block';
+                let total = 0;
+                box.innerHTML = state.cart.map(c => { total += c.price; return `<div class="row"><span>${c.name}</span><b>${c.price.toLocaleString()}</b></div>`}).join('');
+                document.getElementById('total-price').innerText = total.toLocaleString();
+            },
+            buy() {
+                state.orders.push({id: Date.now(), total: document.getElementById('total-price').innerText});
+                state.cart = []; alert("Xarid amalga oshdi!"); navTo('orders');
+            },
+            saveCard() {
+                document.getElementById('card-n-disp').innerText = "**** **** **** " + document.getElementById('ci-n').value.slice(-4);
+                document.getElementById('card-h-disp').innerText = document.getElementById('ci-h').value.toUpperCase();
+                navTo('profile');
+            },
+            adminCheck() { 
+                state.clicks++; 
+                if(state.clicks >= 5) { 
+                    document.getElementById('admin-btn').style.display='flex'; 
+                    alert("Admin rejim yoqildi!"); 
+                    state.clicks=0; 
+                } 
+            },
+            addCategory() {
+                const newCat = document.getElementById('new-cat-name').value;
+                if(newCat) {
+                    state.cats.push(newCat);
+                    this.renderCats();
+                    document.getElementById('new-cat-name').value = "";
+                    alert("Yangi kategoriya qo'shildi!");
+                }
+            },
+            addProd() {
+                const n = document.getElementById('ad-n').value;
+                const p = document.getElementById('ad-p').value;
+                const i = document.getElementById('ad-i').value;
+                const c = document.getElementById('ad-cat-select').value;
+                if(n && p) {
+                    state.prods.push({id: Date.now(), name: n, price: parseInt(p), cat: c, img: i || 'https://via.placeholder.com/400'});
+                    this.renderProds(state.prods); 
+                    navTo('home');
+                }
+            },
+            toggleDark() { document.getElementById('main-body').classList.toggle('dark'); document.getElementById('t-icon').classList.toggle('fa-toggle-on'); }
+        };
+
+        function navTo(id, el) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
+            document.getElementById(id).classList.add('active-page');
+            if(el) { document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active')); el.classList.add('active'); }
+            if(id === 'cart') app.renderCart();
+            if(id === 'orders') document.getElementById('order-list').innerHTML = state.orders.map(o => `<div class="row"><span>ID: ${o.id.toString().slice(-6)}</span><b>${o.total} s.</b></div>`).join('');
+            if(id === 'favs') app.renderProds(state.prods.filter(p => state.favs.includes(p.id)), 'fav-grid');
+        }
+
+        function sendSMS() { 
+            if(document.getElementById('reg-n').value === "") { alert("Ismni kiriting"); return; }
+            document.getElementById('s1').style.display='none'; 
+            document.getElementById('s2').style.display='block'; 
+        }
+        function verifySMS() {
+            if(document.getElementById('reg-c').value === "2005") {
+                state.user = { name: document.getElementById('reg-n').value };
+                document.getElementById('auth-modal').style.display='none';
+                document.getElementById('u-name').innerText = state.user.name;
+                document.getElementById('u-phone').innerText = document.getElementById('reg-p').value;
+                document.getElementById('avatar').innerText = state.user.name[0].toUpperCase();
+            } else { alert("Kod xato!"); }
+        }
+        app.init();
+    </script>
+</body>
+                                      </html>
